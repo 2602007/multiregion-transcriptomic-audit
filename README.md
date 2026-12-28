@@ -2,6 +2,10 @@
 
 Analysis software for *Regional sampling and donor selection shift transcriptomic estimates in Alzheimer’s disease*.
 
+Shihao Ju†, Wenshuo Yang†, Ming Zhang, Hanqing Qiu, Congcong Li, Ge Gao\* & Yizhao Ma\*
+
+† Equal contribution · \* Corresponding authors
+
 How sensitive are pooled pathology slopes to the donors retained and the regions sampled? The code compares leave-one-donor-out checks with donor and region restrictions. It also compares different regional weights within the same interaction fit.
 
 ## Quick start
