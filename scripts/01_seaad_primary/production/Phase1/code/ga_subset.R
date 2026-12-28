@@ -1,0 +1,47 @@
+source('audit_toolkit/nb2.R');source('audit_toolkit/models.R')
+options(digits=16)
+d=read.delim(file('stdin'),check.names=FALSE)
+a=read.delim('results/GA_draw.tsv')
+source('../../../N13/Fig3_SEAAD_03/package.R')
+original_ga=ga
+lines=readLines('code/rescue.R')
+ga0=readLines('../../../N13/Fig3_SEAAD_03/package.R')
+eval(parse(text=readLines('code/pre.R')[7:10]))
+eval(parse(text=lines[5:15]))
+rescue_ga=ga
+ga=original_ga
+dir.create('logs/GA',showWarnings=F)
+work=function(i){
+ file=sprintf('logs/GA/%04d.tsv',i)
+ if(file.exists(file))return(read.delim(file))
+ key=a[i,];x=d[d$cell==key$cell,];x$y=x[[key$gene]]
+ sets=regions_for_audit(x)
+ rows=do.call(rbind,lapply(names(sets),function(m){
+  v=audit_design(x[sets[[m]],],key$axis)
+  for(k in 1:3){
+   g=tryCatch(ga(v,25,k),error=function(e)list(valid='error',beta=NA,SE=NA,max_abs_score=NA))
+   if(g$valid=='OK')break
+  }
+  initial=g$valid
+  if(initial!='OK')for(t in 1:3){
+   g=tryCatch(rescue_ga(v,25,t),error=function(e)list(valid='error',beta=NA,SE=NA,max_abs_score=NA))
+   k=k+1L
+   if(g$valid=='OK')break
+  }
+  data.frame(initial=initial,gene=key$gene,cell=key$cell,axis=key$axis,stratum=key$stratum,model=m,starts=k,status=g$valid,grad=g$max_abs_score,GA_beta=g$beta,GA_se=g$SE)
+ }))
+ write.table(rows,file,sep='\t',quote=F,row.names=F)
+ rows
+}
+b=parallel::mclapply(seq_len(nrow(a)),work,mc.cores=4,mc.set.seed=F)
+stopifnot(all(vapply(b,is.data.frame,logical(1))))
+g=do.call(rbind,b)
+p=read.delim('results/stage_A.tsv')
+v=merge(g,p,by=c('gene','cell','axis','model'),suffixes=c('_GA','_fast'))
+stopifnot(nrow(v)==nrow(g))
+ok=v$status_GA=='OK'&v$status_fast=='OK'
+v$abs_db=ifelse(ok,abs(v$GA_beta-v$beta),NA)
+v$rel_SE=ifelse(ok,abs(v$GA_se/v$se-1),NA)
+v$flip=ifelse(ok,sign(v$GA_beta)!=sign(v$beta),NA)
+write.table(v,'results/GA_subset.tsv',sep='\t',quote=F,row.names=F)
+stopifnot(sum(ok)>0,all(v$abs_db[ok]<1e-4),!any(v$flip[ok]))

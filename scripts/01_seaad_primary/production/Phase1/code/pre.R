@@ -1,0 +1,25 @@
+l=readLines('../Phase0/code/bench.R')
+eval(parse(text=sub('results/benchmark_draw','../Phase0/results/benchmark_draw',l[1:21])))
+a=read.delim('../Phase0/results/benchmark_detail.tsv')
+a=subset(a,GA_status=='score')
+stopifnot(nrow(a)==80,sum(a$cell=='Exc')==56,sum(a$cell=='Inh')==24)
+ga0=readLines('../../../N13/Fig3_SEAAD_03/package.R')
+ga0=sub('iter_qN_outer=30','iter_qN_outer=60',ga0)
+ga0=sub('iter_qN=12','iter_qN=25',ga0)
+ga0=sub('1:3\\)','1:5)',ga0)
+eval(parse(text=ga0))
+dir.create('logs/pre',showWarnings=F)
+work=function(j){
+ file=sprintf('logs/pre/%02d.tsv',j)
+ if(file.exists(file))return(read.delim(file))
+ v=a[j,];x=design(v$cell,v$gene,v$axis)
+ r=do.call(rbind,lapply(1:3,function(k){
+  b=tryCatch(ga(x,25,k),error=function(e)list(valid='error',beta=NA,SE=NA,max_abs_score=NA,logLik=NA))
+  data.frame(j=j,start=k,beta=b$beta,SE=b$SE,score=b$max_abs_score,logLik=b$logLik,valid=b$valid)
+ }))
+ write.table(r,file,quote=F,row.names=F,sep='\t')
+ r
+}
+z=do.call(rbind,parallel::mclapply(1:80,work,mc.cores=4,mc.set.seed=FALSE))
+write.table(z,'results/ga80_attempts.tsv',sep='\t',row.names=F,quote=F)
+source('code/gate.R')

@@ -1,0 +1,11 @@
+source('audit_toolkit/nb2.R');source('audit_toolkit/models.R');source('audit_toolkit/deep.R')
+d=read.delim(file('stdin'),check.names=FALSE)
+sel=read.delim('results/new_no8.tsv')
+x=lapply(seq_len(nrow(sel)),function(i){
+ u=sel[i,];z=d[d$cell==u$cell,];z$y=z[[u$gene]]
+ a=audit_design(z,u$axis);b=audit_fast(a)
+ stopifnot(b$status=='OK',abs(b$beta-u$beta)<1e-6)
+ ld=audit_delete(a,b,unique(z$id))
+ data.frame(u[c('cell','gene','axis')],support_no8=unname(audit_lodo(ld,b,u$cut8)['support']))
+})
+write.table(do.call(rbind,x),'results/no8_extra.tsv',sep='\t',quote=F,row.names=F)

@@ -1,0 +1,25 @@
+l=readLines('code/pre.R')
+eval(parse(text=l[1:10]))
+z=read.delim('results/ga80_first_attempts.tsv')
+idx=which(read.delim('results/ga80_first.tsv')$status!='OK')
+ga0[grep('init=list\\(betas=unname',ga0)]='
+ sc=fit$score_vect_contributions
+ gr=c(colSums(as.matrix(sc$score.betas)),sum(sc$score.D),sum(sc$score.phis))
+ pars=c(unname(fit$coefficients),.5*log(as.numeric(fit$D)),unname(fit$phis))
+ if(all(is.finite(gr))&&max(abs(gr))<1 && min(eigen(fit$Hessian,symmetric=T)$values)>0){
+  step=drop(solve(fit$Hessian,gr))
+  if(max(abs(step))<.015)pars=pars-step
+ }
+ init=list(betas=pars[1:p],D=matrix(exp(2*pars[p+1])),phis=pars[p+2])'
+ga0=sub('1:5\\)','1:7)',ga0)
+eval(parse(text=ga0))
+work=function(j){
+ v=a[j,];x=design(v$cell,v$gene,v$axis)
+ do.call(rbind,lapply(1:3,function(k){
+  b=tryCatch(ga(x,25,k),error=function(e)list(valid='error',beta=NA,SE=NA,max_abs_score=NA,logLik=NA))
+  data.frame(j=j,start=k+3,beta=b$beta,SE=b$SE,score=b$max_abs_score,logLik=b$logLik,valid=b$valid)
+ }))
+}
+z=rbind(z,do.call(rbind,parallel::mclapply(idx,work,mc.cores=4)))
+write.table(z,'results/ga80_attempts.tsv',sep='\t',row.names=F,quote=F)
+source('code/gate.R')

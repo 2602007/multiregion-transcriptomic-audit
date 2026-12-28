@@ -1,0 +1,45 @@
+dir='../v0.5_methods_audit/audit_toolkit/'
+source(paste0(dir,'nb2.R'))
+src=readLines(paste0(dir,'models.R'))
+stopifnot(sum(grepl("length(unique(a$id))<50",src,fixed=TRUE))==1)
+eval(parse(text=gsub("length(unique(a$id))<50","length(unique(a$id))<30",src,fixed=T)))
+source('../../N13/Fig3_SEAAD_03/package.R')
+path='private/check/'
+d=read.delim(paste0(path,'index.tsv'),stringsAsFactors=FALSE)
+one=function(j){
+ q=d[j,]
+ x=as.matrix(read.table(paste0(path,q$tag,'.tsv'),sep='\t'))
+ a=list(X=x[,-(1:4)],y=x[,4],off=x[,3],id=x[,1],region=factor(x[,2]))
+ colnames(a$X)[1:2]=c('(Intercept)','burden')
+ f=audit_fast(a)
+ b=f$beta;s=f$se
+ if(q$model=='eq' && f$status=='OK'){
+ w=rep(0,ncol(a$X));w[2]=1;w[length(w)-0:4]=1/6
+ b=sum(w*f$coef);s=sqrt(drop(t(w)%*%f$cov%*%w))}
+ pass=nr=NA
+ if(q$loo==1){
+ rr=sapply(unique(a$id),function(i){
+  t=a$id!=i
+  v=audit_fast(list(X=a$X[t,],y=a$y[t],off=a$off[t],id=a$id[t],region=a$region[t]))
+  if(v$status!='OK')return(NA)
+  v$beta*b>0 && v$p<=.0058092069405098})
+ pass=as.numeric(all(rr));nr=length(rr)}
+ g=list(beta=NA,SE=NA,valid='skip')
+ if(q$external)g=tryCatch(ga(a,25),error=function(e)list(beta=NA,SE=NA,valid=conditionMessage(e)))
+ data.frame(q,Rstatus=f$status,Rbeta=b,Rse=s,Rpass=pass,Rdeletions=nr,GAstatus=g$valid,GAbeta=g$beta,GAse=g$SE)
+}
+prev='private/R_first.tsv'
+if(file.exists(prev)){
+ old=read.delim(prev)
+ old$GAstatus[old$model=='eq']='skip'
+ old$GAbeta[old$model=='eq']=old$GAse[old$model=='eq']=NA_real_
+ old$external[old$model=='eq']=0
+ j=which(!d$tag%in%old$tag)
+} else j=seq_len(nrow(d))
+r=do.call(rbind,parallel::mclapply(j,one,mc.cores=3))
+if(file.exists(prev))r=rbind(old,r)
+r=r[match(d$tag,r$tag),]
+stopifnot(!anyNA(r$tag),nrow(d)==476)
+write.table(r,'results/R_check.tsv',sep='\t',row.names=FALSE,quote=FALSE)
+print(table(r$Rstatus));print(table(r$GAstatus))
+print(sessionInfo())

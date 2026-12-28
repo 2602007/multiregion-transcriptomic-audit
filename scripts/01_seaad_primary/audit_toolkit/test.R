@@ -1,0 +1,10 @@
+source("endpoints.R")
+a=family_bh(c(.01,.12,NA,.04))
+stopifnot(a$cutoff==.01,a$q[1]==.04,is.na(a$q[3]))
+z=restricted_results(rep(1,5),c(.70,.69,-1,1,NA),c(.01,.003,.002,.03,NA),c(.06,.04,.04,.2,NA),.01)
+stopifnot(identical(z$reason,c("BH only","retained","sign change","fails both","indeterminate")),
+          !z$attenuation[1],z$attenuation[2],is.na(z$lost[5]))
+s=sync_count(c(1,-1),c(TRUE,TRUE),matrix(c(.3,-1,1,-1),2),matrix(c(1,-1,1,NA),2),c(.5,-1),c(.6,-.4))
+stopifnot(s$observed==2,s$complete==1,s$tail==1/3,all(s$draws==c(1,0)))
+cat("PASS family, boundaries, missingness and synchronized counts\n")
+source("example.R")

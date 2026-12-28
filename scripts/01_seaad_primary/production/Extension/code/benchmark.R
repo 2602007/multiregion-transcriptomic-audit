@@ -1,0 +1,31 @@
+library(nlme)
+options(digits=16)
+h=read.delim("../v0.6_final/results/estimates.tsv")
+dat=setNames(lapply(unique(h$cell),function(s)read.delim(paste0("../v0.6_final/private/",s,".tsv"))),unique(h$cell))
+each=function(i){
+ v=h[i,]; d=dat[[v$cell]]
+ r=factor(d$region,levels=c("AnG","DFC","HIP","LEC","MEC","MTG"))
+ z=d[[v$axis]]
+ y=log((d[[paste0("y",v$idx)]]+.5)*1e6/d$lib)
+ m=d$multi-ave(d$multi,r)
+ d0=data.frame(id=factor(d$id),y=y,z=z,age=(d$age-88)/8,sex=d$sex,pmi=(d$pmi-7)/4,m=m,r=r)
+ form=y~z+age+sex+pmi+r+m+z:r
+ X=model.matrix(form,d0)
+ stopifnot(ncol(X)==16,qr(X)$rank==16,nlevels(d0$r)==6)
+ L=c(0,1,rep(0,9),rep(1/6,5))
+ stopifnot(all(grepl("z:r",colnames(X)[12:16])))
+ for(optimizer in c("nlminb","optim")){
+  obj=tryCatch(lme(form,random=~1|id,data=d0,method="REML",control=lmeControl(opt=optimizer,msMaxIter=150,niterEM=25)),error=function(e)NULL)
+  if(is.null(obj))next
+  b=sum(fixef(obj)*L)
+  se=sqrt(drop(L%*%vcov(obj)%*%L))
+  sd=as.numeric(VarCorr(obj)[1,2]);es=obj$sigma
+  if(is.finite(b)&&is.finite(se)&&se>0&&is.finite(sd)&&es>0)return(data.frame(idx=v$idx,b=b,se=se,sd=sd,resid=es,optimizer=optimizer,boundary=sd<1e-4))
+ }
+ data.frame(idx=v$idx,b=NA,se=NA,sd=NA,resid=NA,optimizer='failed',boundary=NA)
+}
+u=parallel::mclapply(seq_len(nrow(h)),each,mc.cores=3)
+stopifnot(all(vapply(u,is.data.frame,logical(1))))
+g=do.call(rbind,u)
+write.table(g,'results/lme.tsv',sep='\t',quote=FALSE,row.names=FALSE)
+print(table(g$optimizer,g$boundary,useNA='ifany'));print(sessionInfo())

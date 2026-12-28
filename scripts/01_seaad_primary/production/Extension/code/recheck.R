@@ -1,0 +1,20 @@
+options(digits=16)
+for(f in c('nb2','models'))source(paste0('../v0.6_final/audit_toolkit/',f,'.R'))
+a=read.delim("private/Rtest/key.tsv")
+one=function(i){
+ p=as.matrix(read.table(paste0('private/Rtest/',a$test[i]),header=FALSE))
+ nr=a$nr[i]
+ X=p[,-(1:3)];colnames(X)=paste0("x",seq_len(ncol(X)))
+ rg=1+X[,6:(4+nr)]%*%seq_len(nr-1)
+ h=list(id=p[,1],off=p[,2],y=p[,3],X=X,region=factor(drop(rg)))
+ f=audit_fast(h)
+ b=se=NA_real_
+ if(f$status=="OK"){
+  L=rep(0,ncol(X));L[2]=1;L[(ncol(X)-nr+2):ncol(X)]=1/nr
+  b=drop(crossprod(L,f$coef));se=sqrt(drop(t(L)%*%f$cov%*%L))
+ }
+ data.frame(a[i,],R_status=f$status,R_beta=b,R_se=se)
+}
+t=do.call(rbind,parallel::mclapply(seq_len(nrow(a)),one,mc.cores=3))
+print(table(t$type,t$R_status));write.table(t,'results/R_checks.tsv',quote=FALSE,sep='\t',row.names=FALSE)
+print(sessionInfo())

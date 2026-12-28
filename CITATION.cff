@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Cite the corresponding article and the software version used."
+title: "Regional sampling and donor selection shift transcriptomic estimates in Alzheimer’s disease"
+version: "0.6.6"
+type: software
+license: MIT
+authors:
+  - family-names: Ju
+    given-names: Shihao
+  - family-names: Yang
+    given-names: Wenshuo
+  - family-names: Zhao
+    given-names: Ming
+  - family-names: Qiu
+    given-names: Hanqing
+  - family-names: Li
+    given-names: Congcong
+  - family-names: Gao
+    given-names: Ge
+  - family-names: Ma
+    given-names: Yizhao

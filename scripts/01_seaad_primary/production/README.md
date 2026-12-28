@@ -1,0 +1,25 @@
+# Production source index
+
+This directory preserves original stage sources for inspection. Some historical scripts contact providers, require intermediate files or run on import. Use a disposable private workspace. Paths in these programs describe the study layout. The software distribution contains no study inputs, frozen outputs or analysis protocols. The public native check builds the kernels separately without data. The archival staging helper expects a materialized study workspace including the original protocol and its fingerprint.
+
+| Supplied folder | Working directory below review-workspace/Paper01 | Driver sequence and evidence |
+|---|---|---|
+| Phase0 | v0.5_methods_audit/Phase0 | get.py and prepare.py define panel and design inputs. inventory.py and bench.R document screening and calibration. |
+| Phase1 | v0.5_methods_audit/Phase1 | Set PYTHONPATH to the sibling Phase0/code for prepare and get. Use scan.py with A.R, lockA.py, B.R and analysis.py for the initial family, M1–M4 and deletions. The release uses the archived main-family results. |
+| P0 | v0.6_pre_submission | base.py defines masks and inputs. joint.py takes start, stop and worker count. Half-open blocks [0,101), [101,400), [400,700), [700,1000) include observed draw zero. fit.cpp builds private/fit.dylib. recovery.py, reference.R, norm.py, panel.R, raw.py, technical.R, rin.py, rin.R and equal.R document secondary checks. linear.py generates the original joint hidden masks. protein.py, summarize.py, diagnostics.py and linear_summary.py cover reference comparisons. |
+| P1 | v0.6_P1 | nb.cpp builds private/nb20.dylib. sim.py accepts the worker count. stats.py, fresh.py, extra.py and cross.py cover summaries and calibration. check.R supplies the independent check. nb18.cpp is retained for provenance. |
+| SixRegion | v0.6_final | six.cpp builds private/six.dylib. fit.py, cov.py, check.R and summary.py provide fits, covariance, checks and summaries. The study-specific test_equal.R uses private counts. Use the separate public synthetic command in the root README. |
+| Extension | v0.6.1_supplement | nb.cpp builds private/nb.dylib. common.py checks the protocol checksum. p0.py covers the simulation layers and sensitivity analyses. mask.py, masking.py, protein.py, benchmark.R, reml.py, stress.py and p1.py cover the extension. recheck.R provides separate numerical checks. |
+| N13 | sibling N13 at workspace root | Fig3_SEAAD_03/package.R contains the project GLMMadaptive reference implementation. |
+
+The historical filenames in the mapping are for dependency resolution. Results replay requires separately authorized records.
+
+## Prerequisites and missing-by-design records
+
+Production used R 4.6.1, statmod 1.5.2, nlme 3.1-169 and GLMMadaptive 0.9-9 for selected reference checks. Python requires the numeric packages in requirements.txt and, for original study ingestion, DuckDB and Excel support. Use single-thread BLAS for historical numerical comparisons. Some drivers rely on fork multiprocessing. The test fixture needs only R and statmod.
+
+- Under N01/local, the original derivation uses metadata/gene_map.parquet, derived/supertype_counts.parquet, derived/donor_covariates.parquet and derived/global_scores.parquet. The quality check also uses the authorized RIN workbook. Use the same SEA-AD Multiregion 2026 release and ordering. See Manuscript references 3–5 and the official entry at https://brain-map.org/consortia/sea-ad/our-data .
+- The matched panel was historically built using the project cross-study S8 input, eligibility and bridge tables. The gene manifest and paired effects must be obtained separately under their source conditions. Use the published studies and access conditions in the manuscript for independent acquisition. No restricted material is unlocked by this archive.
+- Phase1 needs per-gene counts aligned by sample_id and the Phase0 design and quality gates. Its cache is indexed by the manifest column. Do not replace missing observations by zeros or re-standardize scores within a selected donor subset. Working inputs include raw y, all-gene lib, region, id, sex, age, pmi, library composition and both global pathology scores. P0 creates class designs, private masks and aligned arrays. SixRegion uses the same counts and private class tables. The extension depends on those private intermediates, including the joint mask and hidden arrays. Original historical checkpoints, annotation sources and study-specific private records are excluded. The staging command is not an end-to-end empirical workflow.
+- Fixed random streams are in the archived drivers. P0 base uses 6122601, linear uses 610933, P1 sim constructs per-replicate seed vectors beginning with 6122701, the additional stress design uses 61226191 and finer protein matching uses 61226192. The reviewer checks consume saved replicates and do not redraw them.
+- Checksums cover this software tree. Data record checks require external inputs. New empirical model execution and clinical or biological replication were outside this release.

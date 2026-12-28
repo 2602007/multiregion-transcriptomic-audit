@@ -1,0 +1,11 @@
+package	available	version
+dreamlet	TRUE	1.10.0
+variancePartition	TRUE	1.42.0
+SingleCellExperiment	TRUE	1.34.0
+edgeR	TRUE	4.10.7
+lme4	TRUE	2.1.0
+BiocParallel	TRUE	1.46.0
+limma	TRUE	3.68.5
+SummarizedExperiment	TRUE	1.42.0
+S4Vectors	TRUE	0.50.3
+lmerTest	TRUE	3.2.1
