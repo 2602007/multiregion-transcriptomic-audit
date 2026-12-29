@@ -8,6 +8,10 @@ Shihao Ju†, Wenshuo Yang†, Ming Zhang, Hanqing Qiu, Congcong Li, Ge Gao\* & 
 
 How sensitive are pooled pathology slopes to the donors retained and the regions sampled? The code compares leave-one-donor-out checks with donor and region restrictions. It also compares different regional weights within the same interaction fit.
 
+## Which version should I use?
+
+The article cites the [analysis software v0.6.6](https://github.com/2602007/multiregion-transcriptomic-audit/tree/360f670e3db1ff68515c5ee111b42b24f4f13221). That snapshot fixes the scripts used for the analyses. Repository version **0.6.9** adds an independent cross-check for the corresponding Source Data. The analysis scripts, model implementations and synthetic reference estimates are unchanged.
+
 ## Quick start
 
 From the repository root, use R with **statmod** installed. The first command is a one-time installation if the package is missing. The second runs the offline example.
@@ -46,6 +50,28 @@ bash run_all.sh --stage all
 | all | All offline software checks including synthetic numerical tests |
 
 The native and all stages write to new subdirectories under results/ or a separate --out-dir. They use temporary synthetic files. These commands make no downloads and do not fit study models. A successful run verifies software behavior. Reproducing the study estimates requires authorized external inputs.
+
+## Checking the accompanying tables
+
+The [table checker](tools/check_submission.py) uses only the Python standard library. Running it without arguments tests synthetic examples, including a change that crosses the threshold in only one direction.
+
+```sh
+python3 -I -S tools/check_submission.py
+```
+
+If you have the original Source Data v0.6.9 ZIP, keep it outside the checkout. From the repository root, run the following command with the location of your file.
+
+```sh
+python3 -I -S tools/check_submission.py ../Source_Data_v0.6.9.zip
+```
+
+The checker validates the archive digest before reading the tables. Recompressing the ZIP changes that digest. It derives the following comparisons from the supplied rows and checks them against the reported summaries.
+
+- **Table 4** — Counts by pathology measure and design, shifts in magnitude and total variation distances between regional weights in MSBB.
+- **Supplementary Table S5** — Region-first and donor-first decompositions of the same combined restrictions. The checker also computes forward and reverse changes in magnitude with each starting estimate as the denominator.
+- **Supplementary Table S6** — Gene eligibility and the number of RNA–protein pairs by pathology measure.
+
+The checker reads local files without extracting them or contacting a server. It does not refit models. The separate review software supplied with the manuscript contains `verify_source.py` for a broader audit. Neither the Source Data ZIP nor the review package is distributed here.
 
 ## Source guide
 

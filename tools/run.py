@@ -44,6 +44,7 @@ verify()
 if stage in ('check','all'):
  subprocess.run(['bash','-n',str(ROOT/'run_all.sh')],check=True)
  r(ROOT,ROOT/'tests/parse.R')
+ py(ROOT,'-I','-S',ROOT/'tools/check_submission.py')
  import ast
  for folder in ['scripts','tools','tests','code']:
   for f in (ROOT/folder).rglob('*.py'):ast.parse(f.read_text())
