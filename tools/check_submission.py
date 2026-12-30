@@ -1,4 +1,4 @@
-"""Independent, offline cross-checks of Tables 4, S5 and S6 (v0.6.9)."""
+"""Independent, offline cross-checks of Tables 4, S5 and S6 (v0.6.9 and v0.6.10)."""
 import argparse
 import csv
 import hashlib
@@ -8,7 +8,6 @@ import statistics
 import zipfile
 from pathlib import Path
 
-SOURCE_SHA256 = "c9746e2da91b1875b8ddc8853edc7e238b75e032aa48697f34a070b6d1a66238"
 CORE = {"Dorsolateral Prefrontal Cortex", "Hippocampus", "Middle Temporal Gyrus"}
 
 
@@ -17,10 +16,21 @@ def require(condition, label):
         raise ValueError(label)
 
 
+def identify(raw):
+    """Identify the exact release by content, independent of the local filename."""
+    manifest = Path(__file__).resolve().parents[1] / "manifests" / "source_data.sha256"
+    digest = hashlib.sha256(raw).hexdigest()
+    for line in manifest.read_text(encoding="ascii").splitlines():
+        expected, name = line.split()
+        if digest == expected and name in ("Source_Data_v0.6.9.zip", "Source_Data_v0.6.10.zip"):
+            print("Archive", name)
+            return name
+    raise ValueError("Unknown SHA-256. Use the original v0.6.9 or v0.6.10 Source Data ZIP without recompression.")
+
+
 def load(path):
     raw = path.read_bytes()
-    require(hashlib.sha256(raw).hexdigest() == SOURCE_SHA256,
-            "Use the original v0.6.9 Source Data ZIP without recompression")
+    identify(raw)
     tables = {}
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         for name in ("Table2", "Table4", "TableS5", "TableS6", "Fig1", "Fig4", "Fig5"):
@@ -154,7 +164,7 @@ def self_test():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", nargs="?", type=Path, help="Original v0.6.9 Source Data ZIP")
+    parser.add_argument("source", nargs="?", type=Path, help="Original v0.6.9 or v0.6.10 Source Data ZIP")
     args = parser.parse_args()
     try:
         self_test()

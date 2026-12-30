@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Cite the corresponding article and the software version used."
 title: "Regional sampling and donor selection shift transcriptomic estimates in Alzheimer’s disease"
-version: "0.6.9"
+version: "0.6.10"
 repository-code: "https://github.com/2602007/multiregion-transcriptomic-audit"
 type: software
 license: MIT

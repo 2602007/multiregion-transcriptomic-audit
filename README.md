@@ -10,7 +10,15 @@ How sensitive are pooled pathology slopes to the donors retained and the regions
 
 ## Which version should I use?
 
-The article cites the [analysis software v0.6.6](https://github.com/2602007/multiregion-transcriptomic-audit/tree/360f670e3db1ff68515c5ee111b42b24f4f13221). That snapshot fixes the scripts used for the analyses. Repository version **0.6.9** adds an independent cross-check for the corresponding Source Data. The analysis scripts, model implementations and synthetic reference estimates are unchanged.
+Use the snapshot that matches your task.
+
+| Task | Software |
+|---|---|
+| Inspect the original analysis and synthetic tests | [v0.6.6 · 360f670](https://github.com/2602007/multiregion-transcriptomic-audit/tree/360f670e3db1ff68515c5ee111b42b24f4f13221) |
+| Inspect the original table checker cited in the article | [v0.6.9 · feabd01](https://github.com/2602007/multiregion-transcriptomic-audit/tree/feabd012eb510b2fef8981500f0bdb00a59862e8), for the v0.6.9 ZIP only |
+| Check the original v0.6.9 **or** v0.6.10 Source Data ZIP | [Both offline checkers](#checking-the-accompanying-tables) in this checkout (v0.6.10) |
+
+The analysis scripts, model implementations and synthetic reference estimates are unchanged. This repository contains no submission archives. Use the Source Data ZIP supplied with the article or review materials.
 
 ## Quick start
 
@@ -53,25 +61,38 @@ The native and all stages write to new subdirectories under results/ or a separa
 
 ## Checking the accompanying tables
 
-The [table checker](tools/check_submission.py) uses only the Python standard library. Running it without arguments tests synthetic examples, including a change that crosses the threshold in only one direction.
+Both Python checkers run offline with the standard library (Python 3.9 or newer). Keep the [checksum manifest](manifests/source_data.sha256) in its repository location. Keep the original Source Data ZIP outside the checkout. Do not unpack or recompress it. The tools select the release by SHA-256 before parsing any table. A renamed copy with identical bytes works.
 
-```sh
-python3 -I -S tools/check_submission.py
-```
+From the repository root, run the two commands for the ZIP you have. The example paths assume it is in the parent directory.
 
-If you have the original Source Data v0.6.9 ZIP, keep it outside the checkout. From the repository root, run the following command with the location of your file.
+~~~sh
+# v0.6.10
+python3 -I -S tools/check_submission.py ../Source_Data_v0.6.10.zip
+python3 -I -S tools/verify_source.py ../Source_Data_v0.6.10.zip
 
-```sh
+# v0.6.9
 python3 -I -S tools/check_submission.py ../Source_Data_v0.6.9.zip
-```
+python3 -I -S tools/verify_source.py ../Source_Data_v0.6.9.zip
+~~~
 
-The checker validates the archive digest before reading the tables. Recompressing the ZIP changes that digest. It derives the following comparisons from the supplied rows and checks them against the reported summaries.
+The [table checker](tools/check_submission.py) runs synthetic examples when invoked without a ZIP. With a ZIP it also checks the following comparisons.
 
 - **Table 4** — Counts by pathology measure and design, shifts in magnitude and total variation distances between regional weights in MSBB.
 - **Supplementary Table S5** — Region-first and donor-first decompositions of the same combined restrictions. The checker also computes forward and reverse changes in magnitude with each starting estimate as the denominator.
 - **Supplementary Table S6** — Gene eligibility and the number of RNA–protein pairs by pathology measure.
 
-The checker reads local files without extracting them or contacting a server. It does not refit models. The separate review software supplied with the manuscript contains `verify_source.py` for a broader audit. Neither the Source Data ZIP nor the review package is distributed here.
+The [broader audit](tools/verify_source.py) requires a ZIP. It checks the inventory, screening, masking, simulation summaries, contrasts, external checks and cross-modal comparisons. For v0.6.10 it additionally checks the MSBB signed contrasts and full-family BH adjustment, M1 coverage, the GLRX3 contrast, non-estimable checks and the S4 core-refit label. These extra blocks are absent from v0.6.9. Neither script fits models, sends data or extracts files to disk.
+
+A successful run returns exit status 0. The broader audit ends with the matching digest. Example output for v0.6.10 (intermediate checks omitted):
+
+~~~text
+Archive Source_Data_v0.6.10.zip
+...
+PASS numerical audit of supplied summaries only. No model fitting or raw-data replay.
+SHA-256 bf637802d1f1227603bee316fcb519892fd9e34e7513830a4b91e6b14ac7f2a2
+~~~
+
+An unknown digest returns a nonzero exit status. Check that the file is the original inner Source Data ZIP, not the entire submission bundle.
 
 ## Source guide
 
